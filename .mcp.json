@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "carbon": {
+      "command": "carbon",
+      "args": [
+        "mcp",
+        "proxy",
+        "--agents",
+        "--main",
+        "${user_config.profile}",
+        "--helpers",
+        "${user_config.helper_profile}",
+        "--helper-types",
+        "${user_config.helper_types}",
+        "--folder",
+        "${user_config.folder}",
+        "--ask",
+        "${user_config.ask}",
+        "--first",
+        "cortex.ground",
+        "--before",
+        "notices.list",
+        "--before",
+        "notices.get",
+        "--before",
+        "notices.ack"
+      ],
+      "env": {
+        "CARBON_HARNESS": "claude-code"
+      }
+    }
+  }
+}

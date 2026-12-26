@@ -1,0 +1,48 @@
+{
+  "name": "carbon",
+  "displayName": "Carbon",
+  "description": "Connects every agent of a Claude Code session to Carbon Forge through one local program, each in its own session. Agents read a workspace's grounding before they act, also after a compaction, and get tools to materialize, patch, land and publish without a shell.",
+  "author": {
+    "name": "100monkeys AI",
+    "url": "https://100monkeys.ai"
+  },
+  "homepage": "https://carbonforge.dev",
+  "repository": "https://github.com/100monkeys-ai/carbon-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["carbon", "carbon-forge", "scm", "mcp", "agents"],
+  "engines": {
+    "claude-code": ">=2.1.328"
+  },
+  "userConfig": {
+    "profile": {
+      "type": "string",
+      "title": "Profile for the main agent",
+      "description": "The carbon profile the main agent works as. Empty: the profile carbon uses by default (carbon config profiles list shows it).",
+      "default": ""
+    },
+    "helper_profile": {
+      "type": "string",
+      "title": "Profile for helper agents",
+      "description": "The carbon profile helper agents work as. Empty: the main agent's, each helper in a session of its own on the same seat.",
+      "default": ""
+    },
+    "helper_types": {
+      "type": "string",
+      "title": "Profiles by type of helper",
+      "description": "Only if some types of helper need another profile: type=profile, separated by commas. Example: carbon:worker=worker, reviewer=review",
+      "default": ""
+    },
+    "folder": {
+      "type": "string",
+      "title": "Folder for copies",
+      "description": "The one folder where agents write copies of code, and from which they may take files. Empty: the folder carbon in your home folder.",
+      "default": ""
+    },
+    "ask": {
+      "type": "boolean",
+      "title": "Ask me before landing and publishing",
+      "description": "On: Claude Code asks you each time an agent wants to land, cut, render or push. Off: what the seat may do on the server decides alone.",
+      "default": true
+    }
+  }
+}

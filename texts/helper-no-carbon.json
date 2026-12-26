@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "There are no Carbon tools here: the `carbon` program is missing or too old. Say so if your task needs them, and do not try to reach Carbon another way."
+  }
+}

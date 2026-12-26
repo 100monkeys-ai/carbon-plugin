@@ -1,0 +1,15 @@
+{
+  "name": "100monkeys-ai",
+  "owner": {
+    "name": "100monkeys AI",
+    "url": "https://100monkeys.ai"
+  },
+  "description": "Claude Code plugins by 100monkeys AI.",
+  "plugins": [
+    {
+      "name": "carbon",
+      "source": "./",
+      "description": "Work with Carbon Forge from Claude Code: every agent in its own session, grounded before it acts."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable",
+    "blockWritesOutsideWorkingDirectories": true,
+    "allow": [
+      "mcp__plugin_carbon_carbon__*",
+      "Read(~/carbon/**)"
+    ],
+    "deny": [
+      "Bash",
+      "PowerShell",
+      "Monitor",
+      "REPL",
+      "RemoteTrigger",
+      "mcp__ide__executeCode"
+    ]
+  },
+  "allowManagedPermissionRulesOnly": true,
+  "allowManagedHooksOnly": true,
+  "disableSkillShellExecution": true,
+  "disableSideloadFlags": true,
+  "strictPluginOnlyCustomization": ["skills", "agents", "hooks", "mcp"],
+  "strictKnownMarketplaces": [
+    {
+      "source": "github",
+      "repo": "100monkeys-ai/carbon-plugin"
+    }
+  ],
+  "extraKnownMarketplaces": {
+    "100monkeys-ai": {
+      "source": {
+        "source": "github",
+        "repo": "100monkeys-ai/carbon-plugin"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "carbon@100monkeys-ai": true
+  },
+  "pluginConfigs": {
+    "carbon@100monkeys-ai": {
+      "options": {
+        "ask": true
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "description": "Say what to do first, tell the local program which agent makes each call, and tell it when an agent's context was compacted.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/start.sh", "session"],
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "compacted",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "compacted",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/start.sh", "helper"],
+            "timeout": 10
+          },
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "helper_started",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_carbon_carbon__.*",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "name_caller",
+            "input": {
+              "id": "${tool_use_id}",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}",
+              "input": "${tool_input}"
+            },
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
