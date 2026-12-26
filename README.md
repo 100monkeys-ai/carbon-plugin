@@ -69,6 +69,8 @@ The plugin downloads nothing. The program reads your sign-in from where `carbon`
 
 **Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made.
 
+**Pages.** Nobody is asked before an agent writes a page. In a public workspace, anyone can read it at once.
+
 **Never offered to an agent:** starting programs, signing in or out, changing the settings of `carbon`, upgrading it, and making or ending tokens.
 
 ## How it knows which agent calls
@@ -92,7 +94,7 @@ A plugin cannot change what Claude Code allows. These two files can. Read them b
 | [`settings/company.json`](settings/company.json) | An administrator: `managed-settings.json` | The same, but refuses what is not listed. Switches this plugin on for everybody, and allows hooks, skills, agents and MCP servers only from it |
 
 - **Tests and builds** then run in a pipeline on the lane.
-- **The company file and landing.** Where everything unlisted is refused, a question to a person counts as a refusal. So under that file agents cannot land or publish while `ask` is `true`. Set it to `false` when the seats' own rights are enough for you.
+- **The company file and landing.** Where everything unlisted is refused, a question to a person counts as a refusal. So under that file agents cannot land, review, approve, publish, or start a pipeline by hand while `ask` is `true`. Pipelines that a lane's update starts still run. Set it to `false` when the seats' own rights are enough for you.
 - **Your own commands.** Both files take the whole shell away. Do not put back a command that can run other commands, such as `python`, `node`, `npm`, `make`, `env` or `ssh`: each of them is a whole shell.
 - **Another folder for copies** needs its path in the `Read(...)` rule too.
 - **MCP servers you added yourself** keep working under the file for a person. One that can run programs gives the shell back.

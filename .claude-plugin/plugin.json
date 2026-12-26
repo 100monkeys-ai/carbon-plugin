@@ -41,7 +41,7 @@
     "ask": {
       "type": "boolean",
       "title": "Ask me before landing and publishing",
-      "description": "On: Claude Code asks you each time an agent wants to land, cut, render or push. Off: what the seat may do on the server decides alone.",
+      "description": "On: Claude Code asks you each time an agent wants to land, review, approve, cut, render or push code, publish a site, or start or resume a pipeline. Off: what the seat may do on the server decides alone.",
       "default": true
     }
   }

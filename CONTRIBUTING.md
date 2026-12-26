@@ -13,6 +13,14 @@ python3 tests/files.py
 claude plugin validate .
 ```
 
+Before a release, start Claude Code with the plugin against a stand-in server too:
+
+```sh
+python3 tests/release.py
+```
+
+It needs Claude Code, signed in, and the `carbon` that is to be released, on the `PATH` or named with `--carbon`. It asks a real model a few short questions, so it costs a little. It exits with 1 if a check failed.
+
 - The validator warns that no version is given. That is meant: without one, each published commit is an update.
 - The program behind the plugin is `carbon mcp proxy --agents`, in the tree `repos/carbon-cli`.
 - Check the form of every file against [Claude Code's documentation](https://code.claude.com/docs/en/plugins/overview), not from memory.
