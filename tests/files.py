@@ -69,6 +69,11 @@ class Program(unittest.TestCase):
             ["notices.list", "notices.get", "notices.ack"],
         )
 
+    def test_watch_can_wait_for_the_runs_of_a_pipeline(self):
+        args = self.server["args"]
+        self.assertEqual(args.count("--runs"), 1)
+        self.assertEqual(args[args.index("--runs") + 1], "pipelines.runs")
+
 
 class Hooks(unittest.TestCase):
     def test_every_carbon_call_is_named_or_blocked(self):

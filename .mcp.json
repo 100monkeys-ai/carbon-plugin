@@ -16,6 +16,8 @@
         "${user_config.folder}",
         "--ask",
         "${user_config.ask}",
+        "--runs",
+        "pipelines.runs",
         "--first",
         "cortex.ground",
         "--before",
