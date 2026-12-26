@@ -1,6 +1,6 @@
 {
   "hookSpecificOutput": {
     "hookEventName": "SubagentStart",
-    "additionalContext": "Carbon: if your task uses Carbon, first call the carbon plugin's tool `cortex_ground` for the workspace you work in, and read all of its answer. Until you have, your other Carbon calls are refused. The same holds after a compaction of your context. Name the workspace on every call. Read each notice you are given and acknowledge it yourself. When a call is refused, do what the refusal says."
+    "additionalContext": "Carbon: if your task uses Carbon, first call the carbon plugin's tool `cortex_ground` for the workspace you work in, and read all of its answer. Until you have, your other Carbon calls are refused. The same holds after a compaction of your context. Name the workspace on every call. Read each notice you are given and acknowledge it yourself. When a call is refused, do what the refusal says. If the only tool you are offered says `Not ready`, tell the person what it says."
   }
 }

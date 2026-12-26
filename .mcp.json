@@ -12,6 +12,8 @@
         "${user_config.helper_profile}",
         "--helper-types",
         "${user_config.helper_types}",
+        "--release",
+        "seats.release",
         "--folder",
         "${user_config.folder}",
         "--ask",

@@ -1,7 +1,7 @@
 {
   "hookSpecificOutput": {
     "hookEventName": "SessionStart",
-    "additionalContext": "The carbon plugin needs the `carbon` program, and it is missing or too old: install version 5.2.0 or later (https://carbon-scm.com/docs/cli/install), then start Claude Code again. Until then there are no Carbon tools here. Do not try to reach Carbon another way."
+    "additionalContext": "The carbon plugin needs the `carbon` program, and it is missing or too old: install version 5.3.0 or later (https://carbon-scm.com/docs/cli/install), then start Claude Code again. Until then there are no Carbon tools here. Do not try to reach Carbon another way."
   },
-  "systemMessage": "The carbon plugin needs the `carbon` program, and it is missing or too old: install version 5.2.0 or later (https://carbon-scm.com/docs/cli/install), then start Claude Code again."
+  "systemMessage": "The carbon plugin needs the `carbon` program, and it is missing or too old: install version 5.3.0 or later (https://carbon-scm.com/docs/cli/install), then start Claude Code again."
 }

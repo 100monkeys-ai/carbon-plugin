@@ -1,0 +1,7 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "Carbon is not set up yet: a profile that agents are to work under is missing or has no seat. The person has been told what to do. If they ask you for something in Carbon, call the carbon plugin's tool `cortex_ground` once: its answer says what is missing. Tell them that, and do not try to reach Carbon another way."
+  },
+  "systemMessage": "Carbon is not set up yet: a profile your agents are to work under is missing or has no seat. In your shell, `carbon config profiles list` shows your profiles. Then enter `/plugin configure carbon@100monkeys-ai` here, name a profile that has a seat, and enter `/reload-plugins`. How to make one: https://github.com/100monkeys-ai/carbon-plugin#what-you-need"
+}

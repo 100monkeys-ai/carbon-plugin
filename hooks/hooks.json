@@ -7,7 +7,18 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/start.sh", "session"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/start.sh",
+              "session",
+              "--main",
+              "${user_config.profile}",
+              "--helpers",
+              "${user_config.helper_profile}",
+              "--helper-types",
+              "${user_config.helper_types}",
+              "--release",
+              "seats.release"
+            ],
             "timeout": 10
           }
         ]
@@ -52,7 +63,18 @@
           {
             "type": "command",
             "command": "sh",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/start.sh", "helper"],
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/start.sh",
+              "helper",
+              "--main",
+              "${user_config.profile}",
+              "--helpers",
+              "${user_config.helper_profile}",
+              "--helper-types",
+              "${user_config.helper_types}",
+              "--release",
+              "seats.release"
+            ],
             "timeout": 10
           },
           {

@@ -74,6 +74,11 @@ class Program(unittest.TestCase):
         self.assertEqual(args.count("--runs"), 1)
         self.assertEqual(args[args.index("--runs") + 1], "pipelines.runs")
 
+    def test_it_ends_its_sessions_when_it_is_told_to_stop(self):
+        args = self.server["args"]
+        self.assertEqual(args.count("--release"), 1)
+        self.assertEqual(args[args.index("--release") + 1], "seats.release")
+
 
 class Hooks(unittest.TestCase):
     def test_every_carbon_call_is_named_or_blocked(self):
@@ -118,7 +123,13 @@ class Hooks(unittest.TestCase):
                 self.assertEqual(hook["command"], "sh")
                 self.assertEqual(hook["args"][0], "${CLAUDE_PLUGIN_ROOT}/hooks/start.sh")
                 word = {"SessionStart": "session", "SubagentStart": "helper"}[event]
-                self.assertEqual(hook["args"][1:], [word])
+                self.assertEqual(hook["args"][1], word)
+                # The program is asked about the profiles it is started with, and
+                # with its newest option, which one that is too old does not know.
+                started = read(".mcp.json")["mcpServers"]["carbon"]["args"]
+                at = started.index("--main")
+                self.assertEqual(hook["args"][2:], started[at : at + 8])
+                self.assertEqual(hook["args"][2::2], ["--main", "--helpers", "--helper-types", "--release"])
 
 
 class Start(unittest.TestCase):
@@ -134,7 +145,7 @@ class Start(unittest.TestCase):
                 stand_in.write_text(f"#!/bin/sh\necho noise; echo noise >&2\n{carbon}\n")
                 stand_in.chmod(0o755)
             done = subprocess.run(
-                ["/bin/sh", str(ROOT / "hooks/start.sh"), word],
+                ["/bin/sh", str(ROOT / "hooks/start.sh"), word, "--main", "a lead", "--helpers", ""],
                 env={"PATH": folder},
                 stdin=subprocess.DEVNULL,
                 capture_output=True,
@@ -145,7 +156,7 @@ class Start(unittest.TestCase):
         return json.loads(done.stdout)
 
     def test_a_ready_carbon_is_asked_with_the_right_words(self):
-        ready = '[ "$*" = "mcp proxy --agents --check" ]'
+        ready = '[ "$#|$*" = "8|mcp proxy --agents --check --main a lead --helpers " ] || exit 2'
         for word, event in [("session", "SessionStart"), ("helper", "SubagentStart")]:
             said = self.say(word, ready)
             self.assertNotIn("systemMessage", said)
@@ -160,6 +171,40 @@ class Start(unittest.TestCase):
             said = self.say("helper", carbon)
             self.assertNotIn("systemMessage", said)
             self.assertIn("no Carbon tools", said["hookSpecificOutput"]["additionalContext"])
+
+
+    def test_a_carbon_that_is_not_set_up_is_not_called_too_old(self):
+        said = self.say("session", "exit 1")
+        self.assertIn("/plugin configure carbon@100monkeys-ai", said["systemMessage"])
+        self.assertIn("/reload-plugins", said["systemMessage"])
+        for word, event in [("session", "SessionStart"), ("helper", "SubagentStart")]:
+            said = self.say(word, "exit 1")
+            self.assertEqual("systemMessage" in said, word == "session")
+            self.assertEqual(said["hookSpecificOutput"]["hookEventName"], event)
+            self.assertIn("`cortex_ground`", said["hookSpecificOutput"]["additionalContext"])
+            self.assertNotIn("too old", json.dumps(said))
+
+
+class Readme(unittest.TestCase):
+    def test_it_says_how_to_set_the_plugin_up(self):
+        # Claude Code may install a plugin without asking its questions.
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        steps = ["/plugin install carbon@100monkeys-ai\n", "/plugin configure carbon@100monkeys-ai\n", "/reload-plugins\n"]
+        at = [text.find(step) for step in steps]
+        self.assertNotIn(-1, at)
+        self.assertEqual(at, sorted(at))
+
+    def test_it_says_what_to_do_when_a_seat_is_at_its_cap(self):
+        rows = (ROOT / "README.md").read_text(encoding="utf-8").split("## When something is refused")[1]
+        row = next((line for line in rows.splitlines() if "at its cap" in line), "")
+        self.assertIn("seats.release", row)
+        self.assertIn("handoff", row)
+
+    def test_an_agent_tells_the_person_why_it_has_no_tools(self):
+        # Claude Code shows a person nothing of what the stand-in tool says.
+        for word in ["session", "helper"]:
+            said = read(f"texts/{word}.json")["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("`Not ready`", said)
 
 
 class WithoutAShell(unittest.TestCase):

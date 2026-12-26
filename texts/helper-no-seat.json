@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SubagentStart",
+    "additionalContext": "Carbon is not set up yet: a profile that agents are to work under is missing or has no seat. If your task needs Carbon, call the carbon plugin's tool `cortex_ground`. If it is refused, end with what the refusal says, and do not try to reach Carbon another way."
+  }
+}

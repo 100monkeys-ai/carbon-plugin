@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -53,6 +54,15 @@ class Server(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", 0), Handler)
         self.api, self.calls, self.sessions, self.lock = api, [], {}, threading.Lock()
         threading.Thread(target=self.serve_forever, daemon=True).start()
+
+    def all_ended(self):
+        """Whether each session was given back. The program may outlive Claude Code by a moment."""
+        for _ in range(50):
+            ended = {session for session, tool, _ in self.calls if tool == "seats.release"}
+            if ended == set(self.sessions.values()):
+                return True
+            time.sleep(0.1)
+        return False
 
     def answer(self, token, tool, args):
         with self.lock:
@@ -252,6 +262,7 @@ class Trial:
                 self.check(f"it came in a session named `...{kind}...`", kind in session, session)
                 grounded = any(c[0] == session and c[1] == "cortex.ground" for c in calls[:at])
                 self.check("that session had grounded before", grounded, calls)
+        self.check("every session was ended afterwards", server.all_ended(), calls)
         offered = next((line["tools"] for line in lines if line.get("subtype") == "init"), [])
         ours = [tool[len(PREFIX) :] for tool in offered if tool.startswith(PREFIX)]
         self.check("the program's own tools are offered", set(OWN) <= set(ours), ours)
@@ -311,7 +322,9 @@ def main():
     if not args.claude or not args.carbon:
         sys.exit("Claude Code or carbon is not on the PATH. Name them with --claude and --carbon.")
     args.carbon = os.path.abspath(args.carbon)
-    if subprocess.run([args.carbon, "mcp", "proxy", "--agents", "--check"], capture_output=True).returncode:
+    # 1 would only say that your own profile has no seat; the test brings its own.
+    newest = ["mcp", "proxy", "--agents", "--check", "--release", "seats.release"]
+    if subprocess.run([args.carbon, *newest], capture_output=True).returncode not in (0, 1):
         sys.exit(f"{args.carbon} is too old for this plugin.")
     folder = Path(tempfile.mkdtemp(prefix="carbon-plugin-release-"))
     trial = Trial(args, folder)

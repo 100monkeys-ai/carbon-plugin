@@ -11,12 +11,7 @@ A Claude Code plugin for working with [Carbon Forge](https://carbonforge.dev).
 
 - Claude Code 2.1.328 or later. An older one may ignore that it is too old, so check with `claude --version`.
 - Linux or macOS. Windows has not been tried.
-- The [`carbon`](https://carbon-scm.com/docs/cli/install) command line on your `PATH`, version 5.2.0 or later. This says `ready` when it can serve this plugin:
-
-  ```sh
-  carbon mcp proxy --agents --check && echo ready
-  ```
-
+- The [`carbon`](https://carbon-scm.com/docs/cli/install) command line on your `PATH`, version 5.3.0 or later.
 - Yourself signed in, and a profile for a seat:
 
   ```sh
@@ -26,6 +21,12 @@ A Claude Code plugin for working with [Carbon Forge](https://carbonforge.dev).
 
   You make the seat and its grant on Carbon Forge, under Settings › Agent grants. The plugin never works with your own sign-in: that would make an agent look like you.
 
+  This says `ready` when that profile is there and has a seat, and otherwise what is missing. It does not see whether you are signed in:
+
+  ```sh
+  carbon mcp proxy --agents --check --main main && echo ready
+  ```
+
 ## Install
 
 In Claude Code:
@@ -33,21 +34,23 @@ In Claude Code:
 ```text
 /plugin marketplace add 100monkeys-ai/carbon-plugin
 /plugin install carbon@100monkeys-ai
+/plugin configure carbon@100monkeys-ai
+/reload-plugins
 ```
 
-Claude Code then asks a few questions. **You can leave every one as it is.**
+`/plugin configure` asks the questions below; Claude Code may install a plugin without asking them. **You can leave every one as it is** if the profile `carbon` uses by default has a seat. `/reload-plugins` starts the plugin with your answers. If it says that this would cost an uncached request and stops, enter `/reload-plugins --force`.
 
 | Question | Left as it is |
 | --- | --- |
-| Profile for the main agent | The one `carbon` uses by default |
+| Profile for the main agent | The one `carbon` uses by default. It needs a seat |
 | Profile for helper agents | The main agent's. Each helper gets a session of its own on the same seat |
 | Profiles by type of helper | None |
 | Folder for copies | The folder `carbon` in your home folder |
 | Ask me before landing and publishing | Yes |
 
-You can change them later: `/plugin`, **Installed**, `carbon`. Your answers are kept in your own Claude Code settings. A repository you open cannot change them.
+You can change them later with the same two commands. Your answers are kept in your own Claude Code settings. A repository you open cannot change them.
 
-**When there are more helpers than sessions.** A seat has a limit on how many sessions it can have at once. A helper past that limit is refused, and told so. Raise the seat's limit on Carbon Forge, or make a second seat for helpers and enter its profile.
+**When there are more helpers than sessions.** A seat has a limit on how many sessions it can have at once. A helper past that limit is refused, and told so. Raise the seat's limit on Carbon Forge, or make a second seat for helpers and enter its profile. Two Claude Code windows open at once need two sessions as well.
 
 ## Updates
 
@@ -65,7 +68,7 @@ Each published change is a new version. Claude Code does not update plugins from
 | `carbon mcp proxy --agents` | As long as Claude Code runs | Passes the agents' calls to the server your profile names, and nowhere else |
 | [`hooks/start.sh`](hooks/start.sh) | When a session or a helper starts | Checks that `carbon` is there and prints one of the [texts](texts) |
 
-The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down.
+The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down. When Claude Code stops it, it ends the agents' sessions, so the seat is free again.
 
 **Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made.
 
@@ -105,8 +108,10 @@ For a helper there is the agent type `carbon:worker`. It has no shell and writes
 
 | The agent reports | What to do |
 | --- | --- |
-| There are no Carbon tools, `carbon` is missing or too old | Install or upgrade `carbon` to 5.2.0 or later, then start Claude Code again |
-| A call came without an id, or no hook said who made it | Look in `/plugin` whether `carbon` is switched on, and in `/hooks` for its hooks |
+| There are no Carbon tools, `carbon` is missing or too old | Install or upgrade `carbon` to 5.3.0 or later, then start Claude Code again |
+| A profile is missing or has no seat | Make one as under [What you need](#what-you-need). Then `/plugin configure carbon@100monkeys-ai`, and `/reload-plugins` |
+| The seat is at its cap of open sessions | Something else works on the seat, for example `carbon` in a shell. End its session there: `carbon --profile <profile> call seats.release '{"seat": "<seat>", "reason": "handoff"}'`. Or raise the seat's limit |
+| A call came without an id, or no hook said who made it | An agent that started before the plugin was switched on may have no hooks: start a new agent. Otherwise look in `/plugin` whether `carbon` is switched on, and in `/hooks` for its hooks |
 | This version of the harness is not supported | Claude Code changed what this plugin needs. Please open an issue |
 
 ## About this repository
