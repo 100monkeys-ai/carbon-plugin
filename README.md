@@ -11,7 +11,7 @@ A Claude Code plugin for working with [Carbon Forge](https://carbonforge.dev).
 
 - Claude Code 2.1.328 or later. An older one may ignore that it is too old, so check with `claude --version`.
 - Linux or macOS. Windows has not been tried.
-- The [`carbon`](https://carbon-scm.com/docs/cli/install) command line on your `PATH`, new enough to serve this plugin. This says `ready` when it is:
+- The [`carbon`](https://carbon-scm.com/docs/cli/install) command line on your `PATH`, version 5.2.0 or later. This says `ready` when it can serve this plugin:
 
   ```sh
   carbon mcp proxy --agents --check && echo ready
@@ -105,7 +105,7 @@ For a helper there is the agent type `carbon:worker`. It has no shell and writes
 
 | The agent reports | What to do |
 | --- | --- |
-| There are no Carbon tools, `carbon` is missing or too old | Install or upgrade `carbon`, then start Claude Code again |
+| There are no Carbon tools, `carbon` is missing or too old | Install or upgrade `carbon` to 5.2.0 or later, then start Claude Code again |
 | A call came without an id, or no hook said who made it | Look in `/plugin` whether `carbon` is switched on, and in `/hooks` for its hooks |
 | This version of the harness is not supported | Claude Code changed what this plugin needs. Please open an issue |
 
