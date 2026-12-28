@@ -1,0 +1,16 @@
+{
+  "name": "carbon",
+  "description": "Connects every agent of a Codex session to Carbon Forge through one local program, each in its own session. Agents read a workspace's grounding before they act, also after a compaction, and get tools to materialize, patch, land and publish without a shell.",
+  "homepage": "https://carbonforge.dev",
+  "repository": "https://github.com/100monkeys-ai/carbon-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["carbon", "carbon-forge", "scm", "mcp", "agents"],
+  "mcpServers": "./codex/mcp.json",
+  "hooks": "./codex/hooks.json",
+  "interface": {
+    "displayName": "Carbon",
+    "shortDescription": "Work with Carbon Forge: every agent in its own session, grounded before it acts.",
+    "developerName": "100monkeys AI",
+    "websiteURL": "https://carbonforge.dev"
+  }
+}

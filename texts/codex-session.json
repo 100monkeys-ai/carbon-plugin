@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "Carbon: before anything else you do with Carbon, call the carbon plugin's tool `cortex_ground` for the workspace you work in. It answers in parts: do what each part says until it answers that you have read them all, and get and print one part at a time. Until then your other Carbon calls are refused. The same holds after each compaction of your context, because the grounding is gone from it then. Name the workspace on every call. Read each notice you are given and acknowledge it yourself. When a call is refused, do what the refusal says. If the only tool you are offered says `Not ready`, tell the person what it says. A helper agent grounds for itself: do not do it for one."
+  }
+}

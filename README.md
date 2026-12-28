@@ -1,6 +1,6 @@
-# Carbon for Claude Code
+# Carbon for Claude Code and Codex
 
-A Claude Code plugin for working with [Carbon Forge](https://carbonforge.dev).
+A plugin for working with [Carbon Forge](https://carbonforge.dev). This page is about Claude Code first; what is different in Codex is under [In Codex](#in-codex).
 
 - **One plugin, every agent.** The main agent and each helper agent work in a session of their own, on the seats you gave them. You set up no profile for each helper.
 - **Grounded before they act.** An agent reads a workspace's grounding before its first other call, and again after its context was compacted. Until it has, its calls are refused.
@@ -113,6 +113,48 @@ For a helper there is the agent type `carbon:worker`. It has no shell and writes
 | The seat is at its cap of open sessions | Something else works on the seat, for example `carbon` in a shell. End its session there: `carbon --profile <profile> call seats.release '{"seat": "<seat>", "reason": "handoff"}'`. Or raise the seat's limit |
 | A call came without an id, or no hook said who made it | An agent that started before the plugin was switched on may have no hooks: start a new agent. Otherwise look in `/plugin` whether `carbon` is switched on, and in `/hooks` for its hooks |
 | This version of the harness is not supported | Claude Code changed what this plugin needs. Please open an issue |
+
+## In Codex
+
+The same plugin serves [Codex](https://github.com/openai/codex), with files of its own. The main agent and each helper agent, also one that a helper started, work in a session of their own there too.
+
+**You need**
+
+- Codex 0.180.0. That is the version the plugin was made for. It rests on things Codex does not document, so with another version every call may be refused.
+- `carbon` 5.4.0 or later, yourself signed in, and a profile for a seat, as under [What you need](#what-you-need).
+- Linux or macOS. Windows has not been tried.
+
+**Install,** in your shell:
+
+```sh
+codex plugin marketplace add 100monkeys-ai/carbon-plugin
+codex plugin add carbon@100monkeys-ai
+```
+
+Then start Codex. **It asks you once to trust the plugin's hooks.** Look at them, then choose **Trust all and continue**. Until you do, no hook says who makes a call, and every Carbon call is refused. Codex asks again after each update of the plugin. `/hooks` shows them later.
+
+**Codex waits at its start** until Carbon's tools are there, usually some seconds. The same setting makes `codex exec` end with an error if the program cannot start, for example when `carbon` is missing.
+
+**Which seat an agent works on.** A plugin of Codex cannot ask you questions, so your settings of `carbon` decide:
+
+| Agent | Profile |
+| --- | --- |
+| Main agent | The one `carbon` uses by default: `carbon config profiles activate <name>` chooses it. `CARBON_PROFILE` in the environment comes before it |
+| Helper agents | The one that `CARBON_HELPERS` names in the environment Codex is started in. Without it, the main agent's, each helper in a session of its own |
+
+**The grounding comes in parts.** Codex cuts the middle out of a long answer. So an agent gets the grounding in parts of at most 35,000 bytes, one call each, and gives back a code from the middle of each. Its other calls are refused until it has. A code shows that the agent saw the middle of a part, not that it read every word. An agent that prints two parts together can lose text between them; each part tells it not to.
+
+**What asks you first** is up to your settings in Codex. [`settings/codex.toml`](settings/codex.toml) has them ready to merge into `~/.codex/config.toml`: it takes the shell away, and asks you before code lands, is approved, cut or pushed. The plugin cannot enforce it, and settings that never ask make it empty. What the seat may do on the server holds in any case. A call that would land code without a lane is always refused.
+
+**What Codex does not have**
+
+- The agent type `carbon:worker`. A helper has the tools your settings give it.
+- Profiles by type of helper.
+- A file for a company. Codex's setting that allows only managed hooks leaves out this plugin's too, and then every call is refused.
+
+**Updates:** `codex plugin marketplace upgrade 100monkeys-ai`, then `codex plugin add carbon@100monkeys-ai` again.
+
+**If a call is refused** because no hook said which agent made it, look in `/hooks` whether the plugin's hooks are trusted and switched on. If Codex shows an old list of tools after you have signed in, start it again.
 
 ## About this repository
 

@@ -10,6 +10,7 @@ Check a lane like this:
 carbon materialize -t repos/carbon-plugin --lane fix/<topic> ./check
 cd check
 python3 tests/files.py
+python3 tests/codex.py
 claude plugin validate .
 ```
 
@@ -23,6 +24,7 @@ It needs Claude Code, signed in, and the `carbon` that is to be released, on the
 
 - The validator warns that no version is given. That is meant: without one, each published commit is an update.
 - The program behind the plugin is `carbon mcp proxy --agents`, in the tree `repos/carbon-cli`.
-- Check the form of every file against [Claude Code's documentation](https://code.claude.com/docs/en/plugins/overview), not from memory.
+- Check the form of every file against [Claude Code's documentation](https://code.claude.com/docs/en/plugins/overview), not from memory. For those of Codex (`.codex-plugin/`, `codex/`, `settings/codex.toml`), check the source of the version the README names: what the plugin needs of it is mostly undocumented.
+- `tests/release.py` does not start Codex.
 
 By contributing you agree that your contribution is licensed under the Apache License 2.0.

@@ -1,0 +1,60 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/start.sh\" codex-session --harness codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$PLUGIN_ROOT/hooks/start.sh\" codex-helper --harness codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "mcp__carbon__.*",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "carbon",
+            "tool": "name_caller",
+            "input": {
+              "id": "${tool_use_id}",
+              "session": "${session_id}",
+              "input": "${tool_input}"
+            },
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "carbon",
+            "tool": "compacted",
+            "input": {
+              "session": "${session_id}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

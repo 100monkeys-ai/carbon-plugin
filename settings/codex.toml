@@ -1,0 +1,64 @@
+# For ~/.codex/config.toml. Read it first, and merge it with what you have: a
+# table such as [features] may stand in that file only once.
+
+# Takes the shell away from agents.
+[features]
+shell_tool = false
+unified_exec = false
+
+# Asks you about nothing of the plugin's but what follows.
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon]
+default_tools_approval_mode = "approve"
+
+# Asks you each time before code lands, is approved, cut or pushed, a site is
+# published, or a pipeline is started.
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."land"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."publish"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."lanes.land"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."lanes.approve"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."snapshots.cut"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."snapshots.revert"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."snapshots.approve"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."archives.render"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."archives.push"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."archives.approve"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."archives.set_remote"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."changesets.revert"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."clearances.review"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."imports.start_git"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."sites.publish"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."pipelines.run"]
+approval_mode = "prompt"
+
+[plugins."carbon@100monkeys-ai".mcp_servers.carbon.tools."pipelines.resume"]
+approval_mode = "prompt"
