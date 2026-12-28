@@ -1,6 +1,6 @@
-# Carbon for Claude Code and Codex
+# Carbon for Claude Code, Codex and Grok
 
-A plugin for working with [Carbon Forge](https://carbonforge.dev). This page is about Claude Code first; what is different in Codex is under [In Codex](#in-codex).
+A plugin for working with [Carbon Forge](https://carbonforge.dev). This page is about Claude Code first; what is different in Codex is under [In Codex](#in-codex). For Grok there is [a page of its own](grok/README.md).
 
 - **One plugin, every agent.** The main agent and each helper agent work in a session of their own, on the seats you gave them. You set up no profile for each helper.
 - **Grounded before they act.** An agent reads a workspace's grounding before its first other call, and again after its context was compacted. Until it has, its calls are refused.
@@ -155,6 +155,10 @@ Then start Codex. **It asks you once to trust the plugin's hooks.** Look at them
 **Updates:** `codex plugin marketplace upgrade 100monkeys-ai`, then `codex plugin add carbon@100monkeys-ai` again.
 
 **If a call is refused** because no hook said which agent made it, look in `/hooks` whether the plugin's hooks are trusted and switched on. If Codex shows an old list of tools after you have signed in, start it again.
+
+## In Grok
+
+The plugin for the Grok CLI is in a folder of its own. [Carbon for Grok](grok/README.md) says how to install it.
 
 ## About this repository
 

@@ -1,0 +1,8 @@
+{
+  "name": "carbon",
+  "description": "Connects every agent of a Grok session to Carbon Forge through one local program, each in its own session. Agents read a workspace's grounding before they act, also after a compaction, and get tools to materialize, patch, land and publish without a shell.",
+  "homepage": "https://carbonforge.dev",
+  "repository": "https://github.com/100monkeys-ai/carbon-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["carbon", "carbon-forge", "scm", "mcp", "agents"]
+}

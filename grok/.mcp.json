@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "carbon": {
+      "command": "carbon",
+      "args": [
+        "mcp",
+        "proxy",
+        "--agents",
+        "--harness",
+        "grok",
+        "--tickets",
+        "${CLAUDE_PLUGIN_DATA}/calls",
+        "--main",
+        "${CARBON_PROFILE:-}",
+        "--helpers",
+        "${CARBON_HELPERS:-}",
+        "--release",
+        "seats.release",
+        "--runs",
+        "pipelines.runs",
+        "--first",
+        "cortex_ground",
+        "--before",
+        "notices_list",
+        "--before",
+        "notices_get",
+        "--before",
+        "notices_ack"
+      ],
+      "env": {
+        "CARBON_HARNESS": "grok",
+        "DBUS_SESSION_BUS_ADDRESS": "${DBUS_SESSION_BUS_ADDRESS:-}",
+        "XDG_RUNTIME_DIR": "${XDG_RUNTIME_DIR:-}"
+      }
+    }
+  }
+}
