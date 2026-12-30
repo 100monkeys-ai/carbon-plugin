@@ -1,0 +1,88 @@
+# carbon-plugin's ci pipeline (Carbon SCM chapter 12, Pipelines): the checks
+# that CONTRIBUTING.md names for a lane. The tree has no GitHub workflow.
+#
+# A cut's candidate runs it, so what is cut has been tested first, and a lane
+# runs it when asked. A pipeline name is defined once in a workspace, so this
+# one carries the tree's name.
+#
+# Not run here: tests/release.py. It needs Claude Code signed in, a real model
+# that costs money, and the `carbon` to be released. This pipeline names no
+# secret. Run it by hand before a release.
+#
+# Image: node 24-bookworm, pinned by digest. It also holds Python 3.
+name: carbon-plugin-ci
+
+on:
+  cut.prepared: {}
+  manual: {}
+
+concurrency:
+  group: 'carbon-plugin-ci-{{#if input.carbon_pipeline.lane}}lane-{{input.carbon_pipeline.lane}}{{else}}{{#if input.carbon_pipeline.snapshot_id}}cut-{{input.carbon_pipeline.snapshot_id}}{{else}}rev-{{input.carbon_pipeline.revision_id}}{{/if}}{{/if}}'
+  cancel_in_progress: true
+
+spec:
+  apiVersion: 100monkeys.ai/v1
+  kind: Workflow
+  metadata:
+    name: carbon-plugin-ci
+    version: '1.0.0'
+    description: The checks of carbon-plugin that need no sign-in.
+    labels:
+      pipeline: ci
+  spec:
+    initial_state: START
+    states:
+      START:
+        kind: Action
+        action: update_blackboard
+        args:
+          pipeline: carbon-plugin-ci
+          revision: '{{input.carbon_pipeline.revision_id}}'
+        transitions: []
+
+      # Every file runs, also after one that failed.
+      TESTS:
+        kind: ContainerRun
+        name: tests/files.py, tests/codex.py, tests/grok.py
+        needs: [START]
+        image: ghcr.io/100monkeys-ai/mirror/public.ecr.aws/docker/library/node@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+        shell: true
+        command:
+          - |
+            set -eu
+            cp -a /workspace/. /src/ && cd /src
+            python3 --version
+            failed=0
+            for name in files codex grok; do
+              echo "== tests/$name.py"
+              python3 "tests/$name.py" -v 2>&1 || failed=1
+            done
+            echo "NOT RUN: tests/release.py. It needs Claude Code signed in and a real model."
+            exit "$failed"
+        volumes:
+          - { name: tree, mount_path: /workspace, read_only: true }
+        resources: { cpu: 1000, memory: 1Gi, timeout: 10m }
+        transitions: []
+
+      VALIDATE:
+        kind: ContainerRun
+        name: claude plugin validate
+        needs: [TESTS]
+        image: ghcr.io/100monkeys-ai/mirror/public.ecr.aws/docker/library/node@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624
+        shell: true
+        command:
+          - |
+            set -eu
+            cp -a /workspace/. /src/ && cd /src
+            npm install --global --no-audit --no-fund @anthropic-ai/claude-code@2.1.358
+            claude --version
+            claude plugin validate .
+        env:
+          DISABLE_AUTOUPDATER: '1'
+        volumes:
+          - { name: tree, mount_path: /workspace, read_only: true }
+        resources: { cpu: 1000, memory: 2Gi, timeout: 15m }
+        network:
+          egress:
+            - preset: npm
+        transitions: []

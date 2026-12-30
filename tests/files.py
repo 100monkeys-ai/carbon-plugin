@@ -185,6 +185,26 @@ class Start(unittest.TestCase):
             self.assertNotIn("too old", json.dumps(said))
 
 
+class SeatsByName(unittest.TestCase):
+    def test_the_main_agent_is_told_how_to_start_coordinators(self):
+        told = read("texts/session.json")["hookSpecificOutput"]["additionalContext"]
+        for part in ["`carbon:coordinator`", "several at once", "`seat`"]:
+            self.assertIn(part, told)
+
+    def test_both_types_of_helper_name_their_seat_when_they_ground(self):
+        for name in ["worker", "coordinator"]:
+            text = (ROOT / f"agents/{name}.md").read_text(encoding="utf-8")
+            line = next(line for line in text.splitlines() if line.startswith("- Ground first"))
+            self.assertIn("`seat`", line, name)
+
+    def test_the_page_says_how_a_person_uses_it(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("\n## Several seats from one chat\n", text)
+        text = text.split("\n## Several seats from one chat\n")[1].split("\n## ")[0]
+        for part in ["`carbon:coordinator`", "`carbon:worker`", "at the same time"]:
+            self.assertIn(part, text)
+
+
 class Readme(unittest.TestCase):
     def test_it_says_how_to_set_the_plugin_up(self):
         # Claude Code may install a plugin without asking its questions.
@@ -208,10 +228,15 @@ class Readme(unittest.TestCase):
 
 
 class WithoutAShell(unittest.TestCase):
+    def tools(self, name):
+        head = (ROOT / f"agents/{name}.md").read_text(encoding="utf-8").split("---")[1]
+        return re.search(r"^tools: (.*)$", head, re.M).group(1).split(", ")
+
     def test_the_worker_has_no_shell_and_writes_no_files(self):
-        head = (ROOT / "agents/worker.md").read_text(encoding="utf-8").split("---")[1]
-        tools = re.search(r"^tools: (.*)$", head, re.M).group(1).split(", ")
-        self.assertEqual(tools, ["Read", "Grep", "Glob", "ToolSearch", PREFIX + "*"])
+        self.assertEqual(self.tools("worker"), ["Read", "Grep", "Glob", "ToolSearch", PREFIX + "*"])
+
+    def test_the_coordinator_can_also_start_helpers_and_write_to_them(self):
+        self.assertEqual(sorted(self.tools("coordinator")), sorted([*self.tools("worker"), "Agent", "SendMessage"]))
 
     def test_both_settings_files_take_the_shell_away(self):
         for name, mode in [("person", "default"), ("company", "dontAsk")]:

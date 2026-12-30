@@ -52,6 +52,27 @@ You can change them later with the same two commands. Your answers are kept in y
 
 **When there are more helpers than sessions.** A seat has a limit on how many sessions it can have at once. A helper past that limit is refused, and told so. Raise the seat's limit on Carbon Forge, or make a second seat for helpers and enter its profile. Two Claude Code windows open at once need two sessions as well.
 
+## Several seats from one chat
+
+This needs `carbon` 5.6.0 or later.
+
+Tell the main agent what you want done and on which seats, by their names on Carbon Forge. For example, with two seats named `website` and `billing`:
+
+> Start a coordinator on `website` and have it repair the search page. Start another on `billing` for the open items there.
+
+Both work at the same time, and you go on in the same chat. To say something to one of them, tell the main agent which one it is for.
+
+| Agent type | What it does |
+| --- | --- |
+| `carbon:coordinator` | Runs one seat, and starts workers of its own |
+| `carbon:worker` | Does one task and reports |
+
+- **The agent that starts a helper chooses its seat** and writes the seat's name into its brief. The helper gives that name in its first call.
+- **You need a profile for each seat, with the seat's name,** made as under [What you need](#what-you-need): `carbon -w <workspace-uuid> config profiles create <seat> --grant <grant-uuid>`. A name without a profile is refused. The seat also needs room for one more session.
+- **A helper that names no seat** works under the profile for helper agents, as above.
+- **A coordinator's proposals and questions** wait for you on Carbon Forge, whoever started it.
+- **When you close Claude Code,** the sessions of all its agents end. The seats and their work stay.
+
 ## Updates
 
 Each published change is a new version. Claude Code does not update plugins from other people by itself unless you switch it on:
@@ -102,7 +123,7 @@ A plugin cannot change what Claude Code allows. These two files can. Read them b
 - **Another folder for copies** needs its path in the `Read(...)` rule too.
 - **MCP servers you added yourself** keep working under the file for a person. One that can run programs gives the shell back.
 
-For a helper there is the agent type `carbon:worker`. It has no shell and writes no files, whatever your settings are.
+The agent types `carbon:worker` and `carbon:coordinator` have no shell and write no files, whatever your settings are. A coordinator can start helpers of other types too, and those have the tools your settings leave them.
 
 ## When something is refused
 
