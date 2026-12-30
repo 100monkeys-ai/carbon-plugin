@@ -1,5 +1,5 @@
 {
-  "description": "Say what to do first, tell the local program which agent makes each call, and tell it when an agent's context was compacted.",
+  "description": "Say what to do first, tell the local program which agent makes each call, and tell it when an agent's context was compacted and when a helper has finished.",
   "hooks": {
     "SessionStart": [
       {
@@ -81,6 +81,23 @@
             "type": "mcp_tool",
             "server": "plugin:carbon:carbon",
             "tool": "helper_started",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "helper_ended",
             "input": {
               "session": "${session_id}",
               "agent": "${agent_id}",

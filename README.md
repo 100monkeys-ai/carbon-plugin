@@ -54,7 +54,7 @@ You can change them later with the same two commands. Your answers are kept in y
 
 ## Several seats from one chat
 
-This needs `carbon` 5.6.0 or later.
+This needs `carbon` 5.7.0 or later.
 
 Tell the main agent what you want done and on which seats, by their names on Carbon Forge. For example, with two seats named `website` and `billing`:
 
@@ -91,7 +91,7 @@ Each published change is a new version. Claude Code does not update plugins from
 
 The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down. When Claude Code stops it, it ends the agents' sessions, so the seat is free again.
 
-**Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made.
+**Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made. Copies are also deleted by themselves: a helper's when the helper has finished, and all others when Claude Code ends. What a crash leaves over goes at the next start, or by hand with `carbon mcp clear-copies`. This needs `carbon` 5.7.0 or later; an older one leaves copies until they are discarded.
 
 **Pages.** Nobody is asked before an agent writes a page. In a public workspace, anyone can read it at once.
 

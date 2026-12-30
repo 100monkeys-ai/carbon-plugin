@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN, MARKET = "carbon", "100monkeys-ai"
 PREFIX = "mcp__plugin_carbon_carbon__"
 # The tools of the local program that only hooks may call.
-FOR_HOOKS = {"name_caller", "helper_started", "compacted"}
+FOR_HOOKS = {"name_caller", "helper_started", "helper_ended", "compacted"}
 SHELLS = {"Bash", "PowerShell", "Monitor", "REPL"}
 
 
@@ -100,13 +100,14 @@ class Hooks(unittest.TestCase):
             },
         )
 
-    def test_a_compaction_and_a_helpers_start_are_reported(self):
+    def test_a_compaction_and_a_helpers_start_and_end_are_reported(self):
         told = {(e, m, h["tool"]) for e, m, h in hooks() if h["type"] == "mcp_tool"}
         self.assertLessEqual(
             {
                 ("SessionStart", "compact|clear", "compacted"),
                 ("PostCompact", "", "compacted"),
                 ("SubagentStart", "", "helper_started"),
+                ("SubagentStop", "", "helper_ended"),
             },
             told,
         )
@@ -219,6 +220,12 @@ class Readme(unittest.TestCase):
         row = next((line for line in rows.splitlines() if "at its cap" in line), "")
         self.assertIn("seats.release", row)
         self.assertIn("handoff", row)
+
+    def test_it_says_when_copies_are_deleted(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        files = next(line for line in text.splitlines() if line.startswith("**Files.**"))
+        for part in ["helper has finished", "Claude Code ends", "`carbon mcp clear-copies`"]:
+            self.assertIn(part, files)
 
     def test_an_agent_tells_the_person_why_it_has_no_tools(self):
         # Claude Code shows a person nothing of what the stand-in tool says.
