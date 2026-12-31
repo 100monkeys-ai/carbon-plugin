@@ -43,6 +43,18 @@
       "title": "Ask me before landing and publishing",
       "description": "On: Claude Code asks you each time an agent wants to land, review, approve, cut, render or push code, publish a site, or start or resume a pipeline. Off: what the seat may do on the server decides alone.",
       "default": true
+    },
+    "work_from_items": {
+      "type": "boolean",
+      "title": "Helpers work only from items",
+      "description": "On: helpers of the plugin's own two types start and are woken only with fixed texts, so that what they work from stands on Carbon Forge. Any other type gets no Carbon call.",
+      "default": false
+    },
+    "write_to_starter": {
+      "type": "boolean",
+      "title": "Helpers may write to the agent that started them",
+      "description": "Off: a helper can tell that agent nothing in its own words but what it ends with, and uses its item and notices instead.",
+      "default": true
     }
   }
 }

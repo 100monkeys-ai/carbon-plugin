@@ -1,5 +1,5 @@
 {
-  "description": "Say what to do first, tell the local program which agent makes each call, and tell it when an agent's context was compacted and when a helper has finished.",
+  "description": "Say what to do first, tell the local program which agent makes each call, which one started a helper and which start failed or was denied, and tell it when an agent's turn ended, when its context was compacted and when a helper has finished.",
   "hooks": {
     "SessionStart": [
       {
@@ -17,7 +17,11 @@
               "--helper-types",
               "${user_config.helper_types}",
               "--release",
-              "seats.release"
+              "seats.release",
+              "--work-from-items",
+              "${user_config.work_from_items}",
+              "--write-to-starter",
+              "${user_config.write_to_starter}"
             ],
             "timeout": 10
           }
@@ -73,7 +77,11 @@
               "--helper-types",
               "${user_config.helper_types}",
               "--release",
-              "seats.release"
+              "seats.release",
+              "--work-from-items",
+              "${user_config.work_from_items}",
+              "--write-to-starter",
+              "${user_config.write_to_starter}"
             ],
             "timeout": 10
           },
@@ -104,11 +112,155 @@
               "kind": "${agent_type}"
             },
             "timeout": 10
+          },
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "turn_ended",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "helper_begun",
+            "input": {
+              "id": "${tool_use_id}",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}",
+              "response": "${tool_response}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "start_failed",
+            "input": {
+              "id": "${tool_use_id}",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "start_failed",
+            "input": {
+              "id": "${tool_use_id}",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "turn_ended",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
           }
         ]
       }
     ],
     "PreToolUse": [
+      {
+        "matcher": "Agent|Task",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "check_order",
+            "input": {
+              "id": "${tool_use_id}",
+              "what": "start",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}",
+              "input": "${tool_input}"
+            },
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "SendMessage",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "check_order",
+            "input": {
+              "what": "message",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}",
+              "input": "${tool_input}"
+            },
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Workflow",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "check_order",
+            "input": {
+              "what": "workflow",
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}",
+              "input": "${tool_input}"
+            },
+            "timeout": 60,
+            "onFailure": "block"
+          }
+        ]
+      },
       {
         "matcher": "mcp__plugin_carbon_carbon__.*",
         "hooks": [
