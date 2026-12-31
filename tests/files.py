@@ -220,6 +220,8 @@ class Readme(unittest.TestCase):
         row = next((line for line in rows.splitlines() if "at its cap" in line), "")
         self.assertIn("seats.release", row)
         self.assertIn("handoff", row)
+        # Without the session's name the command asks for one more session.
+        self.assertIn("carbon -w <workspace> --profile <profile> --session <session> call", row)
 
     def test_it_says_when_copies_are_deleted(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")

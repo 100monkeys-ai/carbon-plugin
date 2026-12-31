@@ -89,7 +89,7 @@ Each published change is a new version. Claude Code does not update plugins from
 | `carbon mcp proxy --agents` | As long as Claude Code runs | Passes the agents' calls to the server your profile names, and nowhere else |
 | [`hooks/start.sh`](hooks/start.sh) | When a session or a helper starts | Checks that `carbon` is there and prints one of the [texts](texts) |
 
-The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down. When Claude Code stops it, it ends the agents' sessions, so the seat is free again.
+The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down. When Claude Code stops it, it tries to end the agents' sessions, so that the seat is free again. Claude Code may kill it before that is done; the next program then gives each agent its own session back.
 
 **Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made. Copies are also deleted by themselves: a helper's when the helper has finished, and all others when Claude Code ends. What a crash leaves over goes at the next start, or by hand with `carbon mcp clear-copies`. This needs `carbon` 5.7.0 or later; an older one leaves copies until they are discarded.
 
@@ -131,7 +131,7 @@ The agent types `carbon:worker` and `carbon:coordinator` have no shell and write
 | --- | --- |
 | There are no Carbon tools, `carbon` is missing or too old | Install or upgrade `carbon` to 5.3.0 or later, then start Claude Code again |
 | A profile is missing or has no seat | Make one as under [What you need](#what-you-need). Then `/plugin configure carbon@100monkeys-ai`, and `/reload-plugins` |
-| The seat is at its cap of open sessions | Something else works on the seat, for example `carbon` in a shell. End its session there: `carbon --profile <profile> call seats.release '{"seat": "<seat>", "reason": "handoff"}'`. Or raise the seat's limit |
+| The seat is at its cap of open sessions | Something else works on the seat, or a program that was killed left its session open. The refusal names the open session after `Open now`, for example `main-0a1b2c3d`. Only if nothing uses it any more, end it in a shell: `carbon -w <workspace> --profile <profile> --session <session> call seats.release '{"seat": "<seat>", "reason": "handoff"}'`. Or raise the seat's limit |
 | A call came without an id, or no hook said who made it | An agent that started before the plugin was switched on may have no hooks: start a new agent. Otherwise look in `/plugin` whether `carbon` is switched on, and in `/hooks` for its hooks |
 | This version of the harness is not supported | Claude Code changed what this plugin needs. Please open an issue |
 
