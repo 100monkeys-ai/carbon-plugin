@@ -52,6 +52,14 @@ class Manifest(unittest.TestCase):
         self.assertEqual(used, set(options))
 
 
+class Pipeline(unittest.TestCase):
+    def test_the_run_may_wait_for_room_for_hours(self):
+        # A run that names no limit ends after six hours, its waits included.
+        # Read as text: a run of these tests installs no YAML reader.
+        text = (ROOT / ".carbon/pipelines/carbon-plugin-ci.yaml").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^    timeout: (.*)$", text, re.M), ["12h"])
+
+
 class Program(unittest.TestCase):
     def setUp(self):
         self.server = read(".mcp.json")["mcpServers"]["carbon"]

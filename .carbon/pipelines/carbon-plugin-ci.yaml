@@ -30,6 +30,9 @@ spec:
     labels:
       pipeline: ci
   spec:
+    # The time a step waits for room counts against the run, and a run that names
+    # no limit ends after 6 hours.
+    timeout: 12h
     initial_state: START
     states:
       START:
