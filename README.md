@@ -50,7 +50,7 @@ In Claude Code:
 
 You can change them later with the same two commands. Your answers are kept in your own Claude Code settings. A repository you open cannot change them.
 
-**When there are more helpers than sessions.** A seat has a limit on how many sessions it can have at once. A helper past that limit is refused, and told so. Raise the seat's limit on Carbon Forge, or make a second seat for helpers and enter its profile. Two Claude Code windows open at once need two sessions as well.
+**When there are more helpers than sessions.** A seat has a limit on how many sessions it can have at once. A helper past that limit is refused, and told so. Raise the seat's limit on Carbon Forge, or make a second seat for helpers and enter its profile. Two Claude Code windows open at once need two sessions as well. Once a helper has finished, its place is free for the next one. If it goes on later, it gets a session again and first reads its grounding again. An older `carbon` keeps the place of a finished helper until its session runs out.
 
 ## Several seats from one chat
 

@@ -231,6 +231,13 @@ class Readme(unittest.TestCase):
         # Without the session's name the command asks for one more session.
         self.assertIn("carbon -w <workspace> --profile <profile> --session <session> call", row)
 
+    def test_it_says_when_a_helpers_place_is_free_again(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        start = "**When there are more helpers than sessions.**"
+        places = next(line for line in text.splitlines() if line.startswith(start))
+        for part in ["helper has finished", "free", "first reads its grounding again"]:
+            self.assertIn(part, places)
+
     def test_it_says_when_copies_are_deleted(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         files = next(line for line in text.splitlines() if line.startswith("**Files.**"))
