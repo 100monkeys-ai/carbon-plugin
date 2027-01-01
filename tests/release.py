@@ -52,7 +52,7 @@ TOOLS = {
     "seats.set_brief": ["seat", "session"],
 }
 NEVER_OFFERED = ["tokens_", "me_set_current_workspace", "name_caller", "check_order"]
-NEVER_OFFERED += ["helper_started", "helper_ended", "helper_begun", "start_failed", "turn_ended", "compacted"]
+NEVER_OFFERED += ["helper_started", "helper_ended", "helper_begun", "start_failed", "turn_ended", "compacted", "run_ended"]
 OWN = ["materialize", "discard", "patch", "land", "publish", "watch"]
 # The texts that a coordinator and a worker start with, filled in.
 ON_SEAT = (

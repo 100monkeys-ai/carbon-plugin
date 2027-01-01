@@ -127,7 +127,7 @@ Each published change is a new version. Claude Code does not update plugins from
 
 The plugin downloads nothing. The program reads your sign-in from where `carbon` keeps it, exchanges it for a short-lived token for each agent, and writes none of them down. When Claude Code stops it, it tries to end the agents' sessions, so that the seat is free again. Claude Code may kill it before that is done; the next program then gives each agent its own session back.
 
-**Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made. Copies are also deleted by themselves: a helper's when the helper has finished, and all others when Claude Code ends. What a crash leaves over goes at the next start, or by hand with `carbon mcp clear-copies`.
+**Files.** The tools read and write only inside the folder for copies. `discard` deletes only a copy that `materialize` made. Copies are also deleted by themselves: a helper's when the helper has finished, and all others when Claude Code ends. When only the program stops, as with `/reload-plugins` or in a crash, an agent that goes on within ten minutes keeps its copies. After that time the rest is deleted by a program that runs or starts then, or by hand with `carbon mcp clear-copies`. It is the same when Claude Code ends without telling the program.
 
 **Pages.** Nobody is asked before an agent writes a page. In a public workspace, anyone can read it at once.
 

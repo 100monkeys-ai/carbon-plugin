@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PLUGIN, MARKET = "carbon", "100monkeys-ai"
 PREFIX = "mcp__plugin_carbon_carbon__"
 # The tools of the local program that only hooks may call.
-FOR_HOOKS = {"name_caller", "helper_started", "helper_ended", "helper_begun", "start_failed", "turn_ended", "compacted"}
+FOR_HOOKS = {"name_caller", "helper_started", "helper_ended", "helper_begun", "start_failed", "turn_ended", "compacted", "run_ended"}
 SHELLS = {"Bash", "PowerShell", "Monitor", "REPL"}
 # The first version of `carbon` that knows every option in .mcp.json.
 CARBON = "5.8.0"
@@ -112,6 +112,16 @@ class Hooks(unittest.TestCase):
         # Its copies go, and the starts it made are over.
         told = [h["tool"] for e, _, h in hooks() if e == "SubagentStop"]
         self.assertEqual(sorted(told), ["helper_ended", "turn_ended"])
+
+    def test_the_end_of_the_run_is_told_and_a_cleared_chat_is_none(self):
+        # The copies of code go at that word, and after `/clear` helpers go on.
+        told = [(m, h) for e, m, h in hooks() if e == "SessionEnd"]
+        self.assertEqual([h["tool"] for _, h in told], ["run_ended"])
+        matcher = told[0][0]
+        for reason in ["logout", "prompt_input_exit", "bypass_permissions_disabled", "other"]:
+            self.assertTrue(re.fullmatch(matcher, reason), reason)
+        for reason in ["clear", "resume"]:
+            self.assertFalse(re.fullmatch(matcher, reason), reason)
 
     def test_every_carbon_call_is_named_or_blocked(self):
         named = [(m, h) for e, m, h in hooks() if e == "PreToolUse" and h["tool"] != "check_order"]
@@ -475,7 +485,7 @@ class Readme(unittest.TestCase):
     def test_it_says_when_copies_are_deleted(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         files = next(line for line in text.splitlines() if line.startswith("**Files.**"))
-        for part in ["helper has finished", "Claude Code ends", "`carbon mcp clear-copies`"]:
+        for part in ["helper has finished", "Claude Code ends", "within ten minutes", "`carbon mcp clear-copies`"]:
             self.assertIn(part, files)
         # An older `carbon` does not run with this plugin, so the page names no second version.
         self.assertNotIn("or later", files)

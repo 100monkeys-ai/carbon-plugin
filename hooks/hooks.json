@@ -1,5 +1,5 @@
 {
-  "description": "Say what to do first, tell the local program which agent makes each call, which one started a helper and which start failed or was denied, and tell it when an agent's turn ended, when its context was compacted and when a helper has finished.",
+  "description": "Say what to do first, tell the local program which agent makes each call, which one started a helper and which start failed or was denied, and tell it when an agent's turn ended, when its context was compacted, when a helper has finished and when the run has ended.",
   "hooks": {
     "SessionStart": [
       {
@@ -192,6 +192,24 @@
             "type": "mcp_tool",
             "server": "plugin:carbon:carbon",
             "tool": "turn_ended",
+            "input": {
+              "session": "${session_id}",
+              "agent": "${agent_id}",
+              "kind": "${agent_type}"
+            },
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "matcher": "logout|prompt_input_exit|bypass_permissions_disabled|other",
+        "hooks": [
+          {
+            "type": "mcp_tool",
+            "server": "plugin:carbon:carbon",
+            "tool": "run_ended",
             "input": {
               "session": "${session_id}",
               "agent": "${agent_id}",
